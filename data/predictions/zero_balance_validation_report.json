@@ -1,0 +1,348 @@
+{
+  "project": "ForeSight",
+  "feature": "Feature 9 — Zero-Balance Day Prediction",
+  "generated_as_of_date": "2018-09-20",
+  "environment": {
+    "python_version": "3.14.8",
+    "packages": {
+      "pandas": "3.1.1",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.9.1",
+      "joblib": "1.6.0"
+    }
+  },
+  "exported_artifacts": {
+    "backend_module": "src/cashflow/zero_balance_predictor.py",
+    "backend_init": "src/cashflow/__init__.py",
+    "forecast_output": "data/predictions/zero_balance_forecast.json",
+    "validation_report": "data/predictions/zero_balance_validation_report.json"
+  },
+  "date_handling_and_data_integrity": {
+    "raw_source_read_only": "data/raw/Daily Household Transactions.csv",
+    "cleaned_csv_untouched": "data/processed/cleaned_household_transactions.csv",
+    "loader_reused": "src.nudge.nudge_generator.load_verified_transactions() (dayfirst=True, 0 inversions)",
+    "load_audit": {
+      "source_path": "C:\\Users\\singh\\Desktop\\foresight\\data\\raw\\Daily Household Transactions.csv",
+      "raw_rows": 2461,
+      "exact_duplicates_removed": 9,
+      "invalid_dates_found": 0,
+      "date_inversions_raw_order": 0,
+      "invalid_rows_dropped": 0,
+      "clean_rows": 2452,
+      "min_date": "2015-01-01",
+      "max_date": "2018-09-20"
+    }
+  },
+  "schemas_and_rules": {
+    "public_entry_point": "predict_zero_balance_day(df_transactions=None, current_balance=0.0, as_of_date=None, horizon_days=30, allocation_method='uniform', include_financial_commitments=True, use_historical_income_if_none=True, use_detected_recurring_bills=True, expected_income_schedule=None, upcoming_bills=None, weekly_spend_override=None, active_recurring_override=None, low_balance_buffer=5000.0)",
+    "supported_allocation_methods": [
+      "uniform (validated default — lowest out-of-time 30d cumulative-path MAE)",
+      "capped_dow (causal ₹5,000-capped day-of-week weights)",
+      "shrunk_dow_50_50 (50/50 shrinkage between uniform and capped_dow)",
+      "capped_dow_x_month_part (causal capped_dow x early/mid/late month multipliers)"
+    ],
+    "risk_classification_rules": {
+      "Critical": "current_balance < 0 OR zero_balance_day projected within <= 7 days",
+      "High": "zero_balance_day projected within forecast horizon (> 7 days)",
+      "Moderate": "No zero_balance_day in horizon, but min_projected_balance < low_balance_buffer",
+      "Low": "Projected balance remains >= low_balance_buffer across entire horizon"
+    },
+    "output_top_level_keys": [
+      "as_of_date",
+      "forecast_start_date",
+      "forecast_end_date",
+      "horizon_days",
+      "current_balance_inr",
+      "zero_balance_day",
+      "zero_balance_projected",
+      "already_in_deficit",
+      "days_until_zero",
+      "days_of_runway",
+      "runway_at_least_horizon",
+      "risk_level",
+      "status_message",
+      "min_projected_balance_inr",
+      "min_projected_balance_date",
+      "ending_balance_inr",
+      "days_below_zero",
+      "low_balance_buffer_inr",
+      "first_low_buffer_date",
+      "days_below_buffer",
+      "include_financial_commitments",
+      "cashflow_drivers",
+      "depletion_drivers",
+      "provenance",
+      "warnings",
+      "daily_trajectory"
+    ],
+    "daily_trajectory_record_keys": [
+      "day_index",
+      "date",
+      "opening_balance_inr",
+      "income_inflow_inr",
+      "variable_consumption_inr",
+      "recurring_household_bills_inr",
+      "user_confirmed_bills_inr",
+      "financial_commitments_inr",
+      "total_outflow_inr",
+      "net_cashflow_inr",
+      "closing_balance_inr",
+      "is_below_zero",
+      "is_below_buffer",
+      "events"
+    ]
+  },
+  "empirical_daily_allocation_benchmark": {
+    "evaluation_design": "19 causal 30-day out-of-time windows (2017-01-31 to 2018-08-15)",
+    "selected_default": "uniform",
+    "rationale": "Uniform allocation achieved the lowest out-of-time Mean Daily MAE (₹1,330.08) and Mean 30-day Cumulative-Path MAE (₹13,418.30), outperforming empirical day-of-week weighted variants by 0.20%–0.42%.",
+    "benchmark_table": [
+      {
+        "Method": "uniform",
+        "Windows": 19,
+        "Mean_Daily_MAE": 1330.08,
+        "Mean_CumPath_MAE": 13418.3,
+        "Median_CumPath_MAE": 8274.56,
+        "Mean_CumPath_RMSE": 15508.77,
+        "Mean_End30d_AbsErr": 21280.38,
+        "CumPath_MAE_vs_Uniform_%": 0.0
+      },
+      {
+        "Method": "capped_dow",
+        "Windows": 19,
+        "Mean_Daily_MAE": 1332.71,
+        "Mean_CumPath_MAE": 13473.36,
+        "Median_CumPath_MAE": 8246.67,
+        "Mean_CumPath_RMSE": 15569.66,
+        "Mean_End30d_AbsErr": 21426.0,
+        "CumPath_MAE_vs_Uniform_%": 0.41
+      },
+      {
+        "Method": "shrunk_dow_50_50",
+        "Windows": 19,
+        "Mean_Daily_MAE": 1330.49,
+        "Mean_CumPath_MAE": 13445.23,
+        "Median_CumPath_MAE": 8259.67,
+        "Mean_CumPath_RMSE": 15538.7,
+        "Mean_End30d_AbsErr": 21353.19,
+        "CumPath_MAE_vs_Uniform_%": 0.2
+      },
+      {
+        "Method": "capped_dow_x_month_part",
+        "Windows": 19,
+        "Mean_Daily_MAE": 1333.73,
+        "Mean_CumPath_MAE": 13474.35,
+        "Median_CumPath_MAE": 8232.4,
+        "Mean_CumPath_RMSE": 15530.84,
+        "Mean_End30d_AbsErr": 21413.04,
+        "CumPath_MAE_vs_Uniform_%": 0.42
+      }
+    ]
+  },
+  "validation_results": {
+    "synthetic_ground_truth_suite": {
+      "scenarios_total": 9,
+      "scenarios_passed": 9,
+      "results": [
+        {
+          "Scenario": "S1_immediate_deficit",
+          "Passed": true,
+          "Details": "ZBD=2025-01-01, runway=0, risk=Critical"
+        },
+        {
+          "Scenario": "S2_mid_horizon_depletion",
+          "Passed": true,
+          "Details": "ZBD=2025-01-10, day=9, close=₹-100.0"
+        },
+        {
+          "Scenario": "S3_salary_rescue_before_zero",
+          "Passed": true,
+          "Details": "ZBD=None, min=₹500.0 on 2025-01-06, risk=Moderate"
+        },
+        {
+          "Scenario": "S4_late_salary_still_depletes",
+          "Passed": true,
+          "Details": "ZBD=2025-01-08 (day 7), end=₹47,500.00, risk=Critical"
+        },
+        {
+          "Scenario": "S5_safe_full_horizon_low_risk",
+          "Passed": true,
+          "Details": "status='No Zero-Balance Day is projected within this forecast period.', end=₹16,000.00"
+        },
+        {
+          "Scenario": "S6_large_bill_shock",
+          "Passed": true,
+          "Details": "ZBD=2025-01-06, driver=user_confirmed_bills, close=₹-2500.0"
+        },
+        {
+          "Scenario": "S7_commitment_toggle",
+          "Passed": true,
+          "Details": "ON: ZBD=2025-01-11 | OFF: Safe, excluded=₹15,000"
+        },
+        {
+          "Scenario": "S8_exact_zero_boundary",
+          "Passed": true,
+          "Details": "Day5=₹0.0 (below_zero=False), ZBD=Day 6"
+        },
+        {
+          "Scenario": "S9_zero_double_counting_real",
+          "Passed": true,
+          "Details": "raw=₹2324.85, ded=-₹67.9, base=₹2256.95"
+        }
+      ]
+    },
+    "guardrail_and_edge_case_suite": {
+      "checks_total": 6,
+      "checks_passed": 6,
+      "results": [
+        {
+          "Guardrail": "G1_invalid_balance_rejected",
+          "Passed": true,
+          "Details": "Caught 3/3 non-finite balances"
+        },
+        {
+          "Guardrail": "G2_invalid_horizon_rejected",
+          "Passed": true,
+          "Details": "Caught 4/4 invalid horizons"
+        },
+        {
+          "Guardrail": "G3_negative_params_rejected",
+          "Passed": true,
+          "Details": "Caught 2/2 negative override/buffer inputs"
+        },
+        {
+          "Guardrail": "G4_corrupt_user_events_safe",
+          "Passed": true,
+          "Details": "Valid bill kept=₹400.0, warnings=4"
+        },
+        {
+          "Guardrail": "G5_empty_history_fallback",
+          "Passed": true,
+          "Details": "source=no_history_zero, end=₹3,000.00"
+        },
+        {
+          "Guardrail": "G6_bit_for_bit_determinism",
+          "Passed": true,
+          "Details": "Exact JSON equality across repeated runs"
+        }
+      ]
+    },
+    "out_of_time_historical_backtest": {
+      "cutoffs_evaluated": [
+        "2017-01-31",
+        "2017-03-02",
+        "2017-04-01",
+        "2017-05-01",
+        "2017-05-31",
+        "2017-06-30",
+        "2017-07-30",
+        "2017-08-29",
+        "2017-09-28",
+        "2017-10-28",
+        "2017-11-27",
+        "2017-12-27",
+        "2018-01-26",
+        "2018-02-25",
+        "2018-03-27",
+        "2018-04-26",
+        "2018-05-26",
+        "2018-06-25",
+        "2018-07-25"
+      ],
+      "window_count": 19,
+      "horizon_days": 30,
+      "allocation_method": "uniform",
+      "future_leakage_violations": 0,
+      "protocol_a_household_consumption_only": {
+        "trajectories_evaluated": 57,
+        "tp": 46,
+        "fp": 1,
+        "tn": 3,
+        "fn": 7,
+        "event_accuracy": 0.8596,
+        "event_precision": 0.9787,
+        "event_recall": 0.8679,
+        "event_f1": 0.92,
+        "tp_median_abs_day_error": 5.0,
+        "tp_mean_abs_day_error": 6.48,
+        "mean_trajectory_mae_inr": 13355.21,
+        "median_trajectory_mae_inr": 8323.91,
+        "mean_trajectory_rmse_inr": 15430.15,
+        "mean_end30d_abs_err_inr": 21292.75
+      },
+      "protocol_b_full_cashflow_with_commitments_and_salary": {
+        "trajectories_evaluated": 57,
+        "tp": 10,
+        "fp": 6,
+        "tn": 22,
+        "fn": 19,
+        "event_accuracy": 0.5614,
+        "event_precision": 0.625,
+        "event_recall": 0.3448,
+        "event_f1": 0.4444,
+        "tp_median_abs_day_error": 3.0,
+        "tp_mean_abs_day_error": 5.3,
+        "mean_trajectory_mae_inr": 62873.11,
+        "median_trajectory_mae_inr": 20980.36,
+        "mean_trajectory_rmse_inr": 71930.31,
+        "mean_end30d_abs_err_inr": 95719.22
+      }
+    },
+    "backend_module_parity_and_determinism": {
+      "cases_evaluated": 5,
+      "exact_json_parity_passed": 5,
+      "deterministic_passed": 5,
+      "auto_load_parity": true,
+      "export_warnings_count": 0,
+      "cases": [
+        {
+          "Case": "P1_2018-09-20_tight_commits_salary_uniform",
+          "ZBD": "2018-09-27",
+          "Risk": "Critical",
+          "End_Bal_INR": 87844.1,
+          "Exact_JSON_Parity": true,
+          "Deterministic": true
+        },
+        {
+          "Case": "P2_2018-09-20_mod_commits_nosalary_uniform",
+          "ZBD": "2018-10-01",
+          "Risk": "High",
+          "End_Bal_INR": -39665.9,
+          "Exact_JSON_Parity": true,
+          "Deterministic": true
+        },
+        {
+          "Case": "P3_2018-09-20_mod_nocommits_capped_dow",
+          "ZBD": "Safe",
+          "Risk": "Low",
+          "End_Bal_INR": 5253.39,
+          "Exact_JSON_Parity": true,
+          "Deterministic": true
+        },
+        {
+          "Case": "P4_2017-12-31_historical_shrunk_dow",
+          "ZBD": "2018-01-01",
+          "Risk": "Critical",
+          "End_Bal_INR": -36029.42,
+          "Exact_JSON_Parity": true,
+          "Deterministic": true
+        },
+        {
+          "Case": "P5_what_if_override_and_confirmed_events",
+          "ZBD": "Safe",
+          "Risk": "Low",
+          "End_Bal_INR": 25128.8,
+          "Exact_JSON_Parity": true,
+          "Deterministic": true
+        }
+      ]
+    }
+  },
+  "assumptions_and_limitations": [
+    "Single-household historical dataset (2015-01-01 to 2018-09-20; 1,996 Household Consumption, 331 Financial Commitment / Transfer, 125 Income rows).",
+    "Variable daily consumption uses a smooth daily allocation derived from the 7-week rolling median, whereas real daily household spend is lumpy (41.4% zero-spend days) and subject to rare >₹5,000 shocks.",
+    "Protocol B (Full Cash Flow) out-of-time recall (34.48%) reflects unscheduled one-off Transfer-Out/investment lump sums and irregular inflows (maturity amounts, tax refunds) that cannot be predicted from recurring schedules alone.",
+    "Auto-estimated income strictly models active recurring Salary credits and excludes irregular inflows; users should supply confirmed `expected_income_schedule` and `upcoming_bills` for highest accuracy.",
+    "Safe-horizon reporting applies strictly to the requested `horizon_days` window and never claims a user will never run out of cash beyond that horizon."
+  ]
+}

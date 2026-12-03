@@ -1,0 +1,252 @@
+{
+  "project": "ForeSight",
+  "feature": "Feature 8 — Intelligent Financial Nudge Engine",
+  "generated_as_of_date": "2018-09-20",
+  "environment": {
+    "python_version": "3.14.8",
+    "packages": {
+      "pandas": "3.1.1",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.9.1",
+      "joblib": "1.6.0"
+    }
+  },
+  "exported_artifacts": {
+    "backend_module": "src/nudge/nudge_generator.py",
+    "backend_init": "src/nudge/__init__.py",
+    "nudges_output": "data/predictions/financial_nudges.json",
+    "validation_report": "data/predictions/nudge_validation_report.json"
+  },
+  "date_handling_and_data_integrity": {
+    "raw_source_read_only": "data/raw/Daily Household Transactions.csv",
+    "cleaned_csv_untouched": "data/processed/cleaned_household_transactions.csv",
+    "parsing_rule": "pd.to_datetime(Date, format='mixed', dayfirst=True) — avoids 1,028 swapped DD/MM dates in legacy cleaned CSV",
+    "load_audit": {
+      "source_path": "C:\\Users\\singh\\Desktop\\foresight\\data\\raw\\Daily Household Transactions.csv",
+      "raw_rows": 2461,
+      "exact_duplicates_removed": 9,
+      "invalid_dates_found": 0,
+      "date_inversions_raw_order": 0,
+      "invalid_rows_dropped": 0,
+      "clean_rows": 2452,
+      "min_date": "2015-01-01",
+      "max_date": "2018-09-20"
+    }
+  },
+  "input_schemas": {
+    "generate_nudges_signature": "generate_nudges(signals, as_of_date=None, user_preferences=None)",
+    "signals_top_level_keys": [
+      "as_of_date (str YYYY-MM-DD)",
+      "signal_status (dict[str, str])",
+      "audit (dict with rows_used_*, future_rows_excluded, max_tx_date_used, warnings)",
+      "expense_classification (optional dict: metadata, model_inference_available, observed_category_counts)",
+      "forecasts (optional dict: monthly Naive baseline + MTD pace; weekly 7-week rolling median)",
+      "clustering (optional dict: monthly A1 intensity K-Means & weekly A2 composition K-Means with centroid-derived labels)",
+      "unusual_spending (optional dict: causal 8-week Rolling MAD + causal transaction Category Log MAD + ₹5,000 P99 reference non-anomalies)",
+      "recurring_payments (optional dict: active schedule from src.recurring.recurring_detector + monthly equivalents by scope)",
+      "historical_baselines (optional dict: Household Consumption monthly median/mean/p75/p90 + per-category 3M vs prior baselines)",
+      "payment_mode_summaries (optional dict: all-time & 90-day mode shares separated by Consumption vs Financial Commitments)"
+    ],
+    "nudge_record_schema": {
+      "nudge_id": "str (deterministic SHA-1 hash prefix FSN-...)",
+      "dedup_key": "str (unique rule/entity/period deduplication key)",
+      "nudge_category": "str (one of 5 categories)",
+      "sub_rule": "str (specific rule identifier)",
+      "scope": "str ('Household Consumption' or 'Financial Commitment / Transfer')",
+      "title": "str",
+      "message": "str",
+      "priority": "str ('High' | 'Medium' | 'Low' — urgency + rupee impact only)",
+      "evidence_strength": "str ('Strong' | 'Moderate' | 'Weak' — data support + model/statistical reliability only)",
+      "trigger_source": "str (upstream ForeSight signal or module)",
+      "supporting_values": "dict (exact supporting numbers)",
+      "generation_date": "str (ISO YYYY-MM-DD)",
+      "priority_rationale": "str",
+      "evidence_rationale": "str",
+      "ranking_heuristic_score": "float (0–100 deterministic heuristic; NOT a calibrated probability)"
+    },
+    "user_preferences_optional_keys": [
+      "cash_share_high_threshold",
+      "cash_share_jump_threshold",
+      "category_min_recent_avg_inr",
+      "category_trend_increase_ratio",
+      "discretionary_share_threshold",
+      "large_recurring_inr",
+      "max_category_saving_nudges",
+      "max_unusual_tx_nudges",
+      "min_90d_tx_for_mode_nudge",
+      "min_days_for_monthly_pace",
+      "min_monthly_saving_inr",
+      "mode_concentration_min_inr",
+      "mode_concentration_threshold",
+      "monthly_budget_inr",
+      "monthly_forecast_elevation_ratio",
+      "monthly_overspend_ratio",
+      "overdue_grace_days",
+      "p99_reference_inr",
+      "suggested_trim_rate",
+      "upcoming_large_window_days",
+      "upcoming_window_days",
+      "weekly_pace_alert_ratio",
+      "weekly_pace_min_delta_inr",
+      "muted_categories (list[str])",
+      "min_evidence_strength ('Strong' | 'Moderate' | 'Weak')",
+      "max_nudges (int >= 0)"
+    ]
+  },
+  "thresholds_and_scoring_rules": {
+    "default_nudge_preferences": {
+      "upcoming_window_days": 14,
+      "upcoming_large_window_days": 30,
+      "large_recurring_inr": 5000.0,
+      "overdue_grace_days": 30,
+      "monthly_budget_inr": null,
+      "min_days_for_monthly_pace": 7,
+      "monthly_overspend_ratio": 1.2,
+      "monthly_forecast_elevation_ratio": 1.25,
+      "weekly_pace_alert_ratio": 1.35,
+      "weekly_pace_min_delta_inr": 500.0,
+      "p99_reference_inr": 5000.0,
+      "max_unusual_tx_nudges": 3,
+      "category_trend_increase_ratio": 1.25,
+      "category_min_recent_avg_inr": 1000.0,
+      "discretionary_share_threshold": 0.12,
+      "suggested_trim_rate": 0.1,
+      "min_monthly_saving_inr": 200.0,
+      "max_category_saving_nudges": 2,
+      "cash_share_high_threshold": 0.25,
+      "cash_share_jump_threshold": 0.05,
+      "min_90d_tx_for_mode_nudge": 10,
+      "mode_concentration_threshold": 0.6,
+      "mode_concentration_min_inr": 3000.0
+    },
+    "unusual_spending_thresholds": {
+      "weekly_rolling_mad_window": 8,
+      "weekly_rolling_mad_min_periods": 4,
+      "weekly_rolling_mad_z": 3.5,
+      "tx_log_mad_z": 3.5,
+      "min_category_mad_samples": 20,
+      "p99_reference_inr": 5000.0,
+      "p99_rule_policy": "Reference threshold only — never an unconditional anomaly trigger."
+    },
+    "priority_cutoffs": {
+      "High": ">= 65.0",
+      "Medium": "40.0 to 64.9",
+      "Low": "< 40.0"
+    },
+    "scoring_disclaimer": "Priority (urgency + financial impact) and Evidence Strength (data support + statistical/model reliability) are strictly separate deterministic indicators. Heuristic ranking scores are NOT calibrated probabilities."
+  },
+  "validation_results": {
+    "synthetic_ground_truth_benchmark": {
+      "scenarios_total": 10,
+      "scenarios_passed": 10,
+      "true_positives": 8,
+      "false_positives": 0,
+      "missed_events_false_negatives": 0,
+      "trigger_precision": 1.0,
+      "trigger_recall": 1.0,
+      "output_duplicate_rate": 0.0
+    },
+    "guardrail_and_robustness_suite": {
+      "tests_total": 6,
+      "tests_passed": 6,
+      "results": [
+        {
+          "Test": "Missing inputs (None / {} / partial / empty df)",
+          "Passed": true,
+          "Detail": "All missing-input variants returned 0 nudges safely without exceptions."
+        },
+        {
+          "Test": "Invalid date & invalid amount handling",
+          "Passed": true,
+          "Detail": "Invalid as_of blocked; skipped_invalid_records=6; corrupt DataFrame filtered safely."
+        },
+        {
+          "Test": "Duplicate-trigger suppression",
+          "Passed": true,
+          "Detail": "2 injected duplicates suppressed (duplicates_removed=2, output_unique=2)."
+        },
+        {
+          "Test": "Historical vs. Active recurring separation",
+          "Passed": true,
+          "Detail": "Active SIP triggered; Likely Stopped / Historical SIP blocked."
+        },
+        {
+          "Test": "Injected future-leakage suppression",
+          "Passed": true,
+          "Detail": "All 3 post-as_of_date items blocked (skipped_future_leakage_items=3)."
+        },
+        {
+          "Test": "Priority sorting, schema, non-probability wording & user preferences",
+          "Passed": true,
+          "Detail": "order_ok=True, schema_ok=True, no_prob_claim=True, prefs_ok=True."
+        }
+      ]
+    },
+    "chronological_historical_backtest": {
+      "cutoffs_evaluated": [
+        "2017-03-31",
+        "2017-06-15",
+        "2017-06-30",
+        "2017-09-30",
+        "2017-12-15",
+        "2017-12-31",
+        "2018-03-15",
+        "2018-03-31",
+        "2018-06-30",
+        "2018-08-15",
+        "2018-08-31"
+      ],
+      "total_nudges_generated": 159,
+      "future_leakage_violations": 0,
+      "duplicate_rate": 0.0,
+      "observable_upcoming_recurring_alerts": {
+        "observable_count": 56,
+        "unobservable_beyond_dataset_end": 4,
+        "realized_tp": 48,
+        "not_realized_stopped_or_fp": 8,
+        "out_of_time_precision": 0.8571,
+        "median_abs_date_error_days": 0.0
+      },
+      "mid_month_overspend_pace_alerts": {
+        "mid_month_cutoffs_evaluated": 4,
+        "tp": 1,
+        "fp": 0,
+        "fn_missed": 1,
+        "tn": 2,
+        "precision": 1.0,
+        "recall": 0.5
+      }
+    },
+    "backend_module_parity_and_determinism": {
+      "pandas_deprecation_warnings": 0,
+      "cutoffs": [
+        {
+          "cutoff": "2018-09-20",
+          "module_nudge_count": 11,
+          "deterministic_exact_json": true,
+          "notebook_exact_json_parity": true
+        },
+        {
+          "cutoff": "2018-08-31",
+          "module_nudge_count": 13,
+          "deterministic_exact_json": true,
+          "notebook_exact_json_parity": true
+        },
+        {
+          "cutoff": "2017-12-31",
+          "module_nudge_count": 20,
+          "deterministic_exact_json": true,
+          "notebook_exact_json_parity": true
+        }
+      ]
+    }
+  },
+  "limitations_and_caveats": [
+    "No real-world user feedback labels exist for whether flagged Log-MAD anomalies were truly unintended vs. planned one-off purchases.",
+    "No user engagement or satisfaction labels exist to measure subjective usefulness of behavioural, category-saving, or payment-mode suggestions.",
+    "Out-of-time recurring alerts that did not realize include fixed-tenure commitments that naturally ended (e.g., 12-month course EMIs or 1-year SIPs), which cannot be distinguished from true false positives without external mandate/cancellation status.",
+    "Dataset represents one household from 2015-01-01 to 2018-09-20; thresholds should be recalibrated on multi-user live data.",
+    "Saved models/foresight_expense_classifier.joblib was pickled under scikit-learn 1.7.2 and raises SimpleImputer._fill_dtype AttributeError under 1.9.1; verified transaction categories are used as fallback without altering the saved artifact.",
+    "Priority and Evidence Strength are deterministic rule/statistical indicators and must never be interpreted as calibrated probabilities."
+  ]
+}

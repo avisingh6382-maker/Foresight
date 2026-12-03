@@ -1,0 +1,3 @@
+Note,Amount,Mode,DayOfWeek,Month,Predicted_Category,Corrected_Category,Source,Verified
+Metro card smart recharge & auto ride,350.0,Saving Bank account 1,3,9,Household,Transportation,user_feedback,False
+Metro card smart recharge & auto ride,350.0,Saving Bank account 2,3,9,Other,Transportation,user_feedback,False

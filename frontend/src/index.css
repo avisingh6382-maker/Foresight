@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --cursor-x: 50vw;
+  --cursor-y: 22vh;
+}
+
+@layer base {
+  html {
+    background-color: #060608;
+    color: #f1f2f6;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #060608;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  /* Custom subtle dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #08080b;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(249, 115, 22, 0.45);
+  }
+}
+
+/* Cursor-sensitive ambient lighting & illuminated architectural dot matrix */
+.fs-cursor-aura {
+  background:
+    radial-gradient(
+      640px circle at var(--cursor-x) var(--cursor-y),
+      rgba(249, 115, 22, 0.14),
+      rgba(217, 119, 6, 0.06) 34%,
+      rgba(56, 189, 248, 0.025) 56%,
+      transparent 74%
+    ),
+    radial-gradient(
+      900px circle at 15% 10%,
+      rgba(234, 88, 12, 0.07),
+      transparent 60%
+    ),
+    radial-gradient(
+      850px circle at 88% 85%,
+      rgba(16, 185, 129, 0.045),
+      transparent 62%
+    );
+  transition: opacity 0.35s ease;
+}
+
+.fs-cursor-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.17) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(360px circle at var(--cursor-x) var(--cursor-y), black 0%, rgba(0, 0, 0, 0.35) 45%, transparent 78%);
+  mask-image: radial-gradient(360px circle at var(--cursor-x) var(--cursor-y), black 0%, rgba(0, 0, 0, 0.35) 45%, transparent 78%);
+}
+
+/* Frosted Glassmorphism + Specular Rim + Multi-Layered Depth Shadows */
+.fs-surface {
+  position: relative;
+  background:
+    radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 0%),
+      rgba(255, 255, 255, 0.055),
+      transparent 70%
+    ),
+    linear-gradient(165deg, rgba(24, 25, 32, 0.72) 0%, rgba(12, 13, 18, 0.84) 100%);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 22px 50px -22px rgba(0, 0, 0, 0.92),
+    0 2px 10px -2px rgba(0, 0, 0, 0.55);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fs-surface:hover {
+  border-color: rgba(255, 255, 255, 0.17);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 28px 60px -20px rgba(0, 0, 0, 0.95),
+    0 0 28px -12px rgba(249, 115, 22, 0.18);
+}
+
+.fs-surface-warm {
+  position: relative;
+  background:
+    radial-gradient(
+      340px circle at var(--mx, 80%) var(--my, 0%),
+      rgba(251, 146, 60, 0.18),
+      transparent 68%
+    ),
+    radial-gradient(
+      125% 95% at 88% 0%,
+      rgba(234, 88, 12, 0.22) 0%,
+      rgba(180, 83, 9, 0.08) 44%,
+      rgba(13, 13, 17, 0.86) 100%
+    );
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid rgba(249, 115, 22, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(253, 186, 116, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 26px 56px -22px rgba(234, 88, 12, 0.28),
+    0 16px 36px -20px rgba(0, 0, 0, 0.9);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fs-surface-warm:hover {
+  border-color: rgba(251, 146, 60, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(253, 186, 116, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 32px 66px -20px rgba(234, 88, 12, 0.36),
+    0 20px 44px -20px rgba(0, 0, 0, 0.95);
+}
+
+/* 3D Perspective Tilt Card Physics */
+.fs-card-3d {
+  transform: perspective(1050px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--tz, 0px));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.fs-hero-backdrop {
+  background:
+    radial-gradient(75% 58% at 50% 0%, rgba(234, 88, 12, 0.24) 0%, rgba(154, 52, 18, 0.13) 38%, rgba(8, 8, 11, 0.92) 76%),
+    linear-gradient(180deg, rgba(20, 13, 9, 0.85) 0%, rgba(6, 6, 8, 0.92) 65%);
+}
+
+.fs-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-card-3d {
+    transform: none !important;
+  }
+}

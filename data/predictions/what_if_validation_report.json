@@ -1,0 +1,157 @@
+{
+  "audit_metadata": {
+    "as_of_date": "2018-09-20",
+    "audited_at": "2026-11-28T15:50:32.732381",
+    "checked_by": "what_if_validator_audit"
+  },
+  "suites": {
+    "synthetic_ground_truth_test_suite_10_cases": {
+      "passed_count": 10,
+      "total_count": 10,
+      "status": "Passed",
+      "cases": [
+        {
+          "name": "W1_zero_change_identity",
+          "status": "Passed",
+          "metrics": "outcome=remained_safe, delta=\u20b90.0"
+        },
+        {
+          "name": "W2_category_cut_eliminates_deficit",
+          "status": "Passed",
+          "metrics": "base_ZBD=Day 9 -> Safe, end=\u20b9200.0, saved=\u20b9600.0"
+        },
+        {
+          "name": "W3_anti_dc_cat_plus_weekly_pct",
+          "status": "Passed",
+          "metrics": "mod_wk=\u20b9868.0, prevented=\u20b9168.0/wk"
+        },
+        {
+          "name": "W4_anti_dc_amt_cut_remainder_clamp",
+          "status": "Passed",
+          "metrics": "mod_wk=\u20b9672.0, prevented=\u20b9140.0/wk"
+        },
+        {
+          "name": "W5_target_weekly_with_category_cut",
+          "status": "Passed",
+          "metrics": "mod_wk=\u20b91000.0, cat=-\u20b9210, rem=-\u20b9190"
+        },
+        {
+          "name": "W6_pause_cons_bill_no_var_rebound",
+          "status": "Passed",
+          "metrics": "var_spend unchanged=\u20b92661.96, outflow_delta=\u20b9-300.0"
+        },
+        {
+          "name": "W7_commitment_toggle_eliminates_zbd",
+          "status": "Passed",
+          "metrics": "risk=Critical -> Low, saved=\u20b910,000"
+        },
+        {
+          "name": "W8_shock_bill_introduces_deficit",
+          "status": "Passed",
+          "metrics": "mod_ZBD=2025-01-04, risk=Moderate -> Critical"
+        },
+        {
+          "name": "W9_topup_vs_pure_savings_separation",
+          "status": "Passed",
+          "metrics": "end_delta=\u20b92000.0, pure_savings=\u20b90.0"
+        },
+        {
+          "name": "W10_goal_solver_3_regimes",
+          "status": "Passed",
+          "metrics": "feas=\u20b91400.03/wk | safe_cut=\u20b90.0 | infeas_shortfall=\u20b96000.0"
+        }
+      ]
+    },
+    "guardrail_and_edge_cases_8_cases": {
+      "passed_count": 8,
+      "total_count": 8,
+      "status": "Passed",
+      "checks": [
+        "G1_conflicting_weekly_args_rejected",
+        "G2_same_category_conflict_rejected",
+        "G3_out_of_bounds_pct_rejected",
+        "G4_negative_params_rejected",
+        "G5_unknown_cat_and_merchant_warn",
+        "G6_cat_cut_over_baseline_clamped",
+        "G7_empty_history_graceful",
+        "G8_bit_for_bit_determinism"
+      ]
+    },
+    "chronological_multi_cutoff_real_data_audit": {
+      "passed_count": 7,
+      "total_count": 7,
+      "status": "Passed",
+      "violations_detected": {
+        "future_leakage": 0,
+        "monotonicity_violations": 0,
+        "accounting_identity_errors": 0,
+        "anti_double_count_errors": 0
+      },
+      "cutoffs": [
+        {
+          "date": "2017-03-31",
+          "var_base_wk": 5386.42,
+          "top_cat_180d": "Household",
+          "end_0%": 15656.2,
+          "end_-40%": 24890.2,
+          "dc_prevented_wk": 163.04,
+          "mono_ok": true
+        },
+        {
+          "date": "2017-06-30",
+          "var_base_wk": 2425.53,
+          "top_cat_180d": "Household",
+          "end_0%": -17119.1,
+          "end_-40%": -12961.1,
+          "dc_prevented_wk": 69.0,
+          "mono_ok": true
+        },
+        {
+          "date": "2017-09-30",
+          "var_base_wk": 4935.51,
+          "top_cat_180d": "Family",
+          "end_0%": -39237.1,
+          "end_-40%": -30776.2,
+          "dc_prevented_wk": 147.96,
+          "mono_ok": true
+        },
+        {
+          "date": "2017-12-31",
+          "var_base_wk": 4181.58,
+          "top_cat_180d": "subscription",
+          "end_0%": -35947.1,
+          "end_-40%": -28778.6,
+          "dc_prevented_wk": 115.69,
+          "mono_ok": true
+        },
+        {
+          "date": "2018-03-31",
+          "var_base_wk": 3443.88,
+          "top_cat_180d": "subscription",
+          "end_0%": 26500.46,
+          "end_-40%": 32404.16,
+          "dc_prevented_wk": 96.47,
+          "mono_ok": true
+        },
+        {
+          "date": "2018-06-30",
+          "var_base_wk": 3622.63,
+          "top_cat_180d": "Household",
+          "end_0%": -31191.6,
+          "end_-40%": -24981.3,
+          "dc_prevented_wk": 178.67,
+          "mono_ok": true
+        },
+        {
+          "date": "2018-09-20",
+          "var_base_wk": 2256.95,
+          "top_cat_180d": "Household",
+          "end_0%": 44925.4,
+          "end_-40%": 48794.5,
+          "dc_prevented_wk": 99.94,
+          "mono_ok": true
+        }
+      ]
+    }
+  }
+}
